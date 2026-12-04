@@ -28,7 +28,7 @@ export default config({
           defaultValue: 'Lifestyle',
         }),
         excerpt: fields.text({ label: 'Korte intro', multiline: true }),
-        imageUrl: fields.text({ label: 'Pad naar omslagfoto' }),
+       imageUrl: fields.text({ label: 'Link naar omslagfoto' }),
         imageAlt: fields.text({ label: 'Beschrijving van de foto' }),
         publishedAt: fields.date({ label: 'Publicatiedatum' }),
         featured: fields.checkbox({ label: 'Uitlichten op de homepage' }),
