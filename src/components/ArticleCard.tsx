@@ -68,7 +68,7 @@ export default function ArticleCard({
   const fallback = getArticleInfo(slug);
   const articleTitle = title?.trim() || fallback.title;
   const articleCategory = fallback.category;
-  const articleImage = imageUrl || fallback.image;
+  const articleImage = imageUrl?.trim() || fallback.image;
 
   return (
     <article className={`article-card${featured ? ' article-card-featured' : ''}`}>
