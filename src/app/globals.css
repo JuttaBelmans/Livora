@@ -1028,10 +1028,9 @@ img {
 
 .article-cover {
   position: relative;
-  height: min(650px, 62vw);
-  min-height: 340px;
-  margin: 0 32px;
-  background: var(--pink);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
 }
 
 .article-body {
