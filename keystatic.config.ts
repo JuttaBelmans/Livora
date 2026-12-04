@@ -1,3 +1,4 @@
+
 import { config, fields, collection } from '@keystatic/core';
 
 const isProduction = process.env.NODE_ENV === 'production';
@@ -27,11 +28,14 @@ export default config({
           defaultValue: 'Lifestyle',
         }),
         excerpt: fields.text({ label: 'Korte intro', multiline: true }),
-        imageUrl: fields.url({ label: 'Link naar omslagfoto' }),
+        imageUrl: fields.text({ label: 'Pad naar omslagfoto' }),
         imageAlt: fields.text({ label: 'Beschrijving van de foto' }),
         publishedAt: fields.date({ label: 'Publicatiedatum' }),
         featured: fields.checkbox({ label: 'Uitlichten op de homepage' }),
-        fictional: fields.checkbox({ label: 'Fictief voorbeeldartikel', defaultValue: false }),
+        fictional: fields.checkbox({
+          label: 'Fictief voorbeeldartikel',
+          defaultValue: false,
+        }),
         content: fields.markdoc({ label: 'Artikeltekst' }),
       },
     }),
