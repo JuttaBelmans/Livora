@@ -7,6 +7,7 @@ import { formatDate, getArticle, getArticles } from '@/lib/articles';
 
 export async function generateStaticParams() {
   const articles = await getArticles();
+  console.log('ARTIKELAFBEELDING:', slug, article?.imageUrl);
   return articles.map(({ slug }) => ({ slug }));
 }
 
