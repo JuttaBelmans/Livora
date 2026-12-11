@@ -34,7 +34,7 @@ const WEATHER_URL =
   '?latitude=51.2194&longitude=4.4025' +
   '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m' +
   '&hourly=temperature_2m,precipitation_probability,weather_code,uv_index' +
-  '&forecast_days=1&timezone=Europe%2FBrussels';
+  '&forecast_days=7&timezone=Europe%2FBrussels';
 
 function weatherDescription(code: number) {
   if (code === 0) return { text: 'Helder en zonnig', icon: '☀️' };
@@ -64,25 +64,44 @@ function getLocalDate() {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+function formatForecastDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number);
+
+  return new Intl.DateTimeFormat('nl-BE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
 function getSkincare(temperature: number, uv: number, rain: number) {
   const tips = [
     'Begin met een zachte reiniger en een hydraterende dagcrème.',
   ];
 
   if (uv >= 3) {
-    tips.push('Gebruik SPF 30 of hoger als laatste stap van je ochtendroutine.');
+    tips.push(
+      'Gebruik SPF 30 of hoger als laatste stap van je ochtendroutine.'
+    );
   } else {
-    tips.push('Ook op bewolkte dagen blijft zonbescherming een goede gewoonte.');
+    tips.push(
+      'Ook op bewolkte dagen blijft zonbescherming een goede gewoonte.'
+    );
   }
 
   if (temperature < 10) {
-    tips.push('Bij koude lucht is een rijkere crème fijn om je huid comfortabel te houden.');
+    tips.push(
+      'Bij koude lucht is een rijkere crème fijn om je huid comfortabel te houden.'
+    );
   } else if (temperature > 24) {
     tips.push('Kies voor lichte, niet te zware texturen.');
   }
 
   if (rain >= 50) {
-    tips.push('Regen verandert niets aan je SPF-routine: blijf je huid beschermen.');
+    tips.push(
+      'Regen verandert niets aan je SPF-routine: blijf je huid beschermen.'
+    );
   }
 
   return tips;
@@ -118,6 +137,8 @@ export default function WeatherWidget() {
   const [data, setData] = useState<WeatherData | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedHour, setSelectedHour] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -139,14 +160,20 @@ export default function WeatherWidget() {
         }
       } catch {
         if (active) {
-          setError('De weersvoorspelling is momenteel niet beschikbaar. Probeer later opnieuw.');
+          setError(
+            'De weersvoorspelling is momenteel niet beschikbaar. Probeer later opnieuw.'
+          );
           setLoading(false);
         }
       }
     }
 
     loadWeather();
-    const interval = window.setInterval(loadWeather, 30 * 60 * 1000);
+
+    const interval = window.setInterval(
+      loadWeather,
+      30 * 60 * 1000
+    );
 
     return () => {
       active = false;
@@ -174,24 +201,50 @@ export default function WeatherWidget() {
   }
 
   const today = getLocalDate();
-  const hourly: Hour[] = data.hourly.time
-    .map((time, index) => ({
-      time,
-      temperature: data.hourly.temperature_2m[index],
-      rain: data.hourly.precipitation_probability[index],
-      code: data.hourly.weather_code[index],
-    }))
-    .filter((hour) => hour.time.startsWith(today));
+
+  const allHours: Hour[] = data.hourly.time.map((time, index) => ({
+    time,
+    temperature: data.hourly.temperature_2m[index],
+    rain: data.hourly.precipitation_probability[index],
+    code: data.hourly.weather_code[index],
+  }));
+
+  const availableDates = Array.from(
+    new Set(
+      allHours
+        .map((hour) => hour.time.slice(0, 10))
+        .filter((date) => date >= today)
+    )
+  );
+
+  const activeDate = availableDates.includes(selectedDate)
+    ? selectedDate
+    : availableDates[0];
+
+  const dateIndex = availableDates.indexOf(activeDate);
+
+  const hourly = allHours.filter((hour) =>
+    hour.time.startsWith(activeDate ?? '')
+  );
+
+  const todayHourly = allHours.filter((hour) =>
+    hour.time.startsWith(today)
+  );
 
   const current = data.current;
   const currentWeather = weatherDescription(current.weather_code);
+
   const maxUv = Math.max(
     ...data.hourly.uv_index.filter((_, index) =>
       data.hourly.time[index]?.startsWith(today)
     ),
     0
   );
-  const maxRain = Math.max(...hourly.map((hour) => hour.rain), 0);
+
+  const maxRain = Math.max(
+    ...todayHourly.map((hour) => hour.rain),
+    0
+  );
 
   const dateLabel = new Intl.DateTimeFormat('nl-BE', {
     weekday: 'long',
@@ -201,21 +254,41 @@ export default function WeatherWidget() {
   }).format(new Date());
 
   const temperatures = hourly.map((hour) => hour.temperature);
-  const minTemp = Math.min(...temperatures);
-  const maxTemp = Math.max(...temperatures);
+
+  const minTemp = temperatures.length
+    ? Math.min(...temperatures)
+    : 0;
+
+  const maxTemp = temperatures.length
+    ? Math.max(...temperatures)
+    : 0;
+
   const range = Math.max(maxTemp - minTemp, 1);
 
+  const getX = (index: number) =>
+    hourly.length > 1
+      ? 20 + (index / (hourly.length - 1)) * 960
+      : 500;
+
+  const getY = (temperature: number) =>
+    175 - ((temperature - minTemp) / range) * 125;
+
   const chartPoints = hourly
-    .map((hour, index) => {
-      const x = hourly.length > 1
-        ? (index / (hourly.length - 1)) * 1000
-        : 500;
-      const y = 175 - ((hour.temperature - minTemp) / range) * 125;
-      return `${x},${y}`;
-    })
+    .map(
+      (hour, index) =>
+        `${getX(index)},${getY(hour.temperature)}`
+    )
     .join(' ');
 
-  const skincare = getSkincare(current.temperature_2m, maxUv, maxRain);
+  const activeHour =
+    selectedHour !== null ? hourly[selectedHour] : undefined;
+
+  const skincare = getSkincare(
+    current.temperature_2m,
+    maxUv,
+    maxRain
+  );
+
   const outfit = getOutfit(
     current.temperature_2m,
     maxRain,
@@ -223,17 +296,57 @@ export default function WeatherWidget() {
   );
 
   const summary =
-    `${currentWeather.text}. Het is momenteel ${Math.round(current.temperature_2m)} graden` +
-    ` en het voelt aan als ${Math.round(current.apparent_temperature)} graden. ` +
+    `${currentWeather.text}. Het is momenteel ${Math.round(
+      current.temperature_2m
+    )} graden` +
+    ` en het voelt aan als ${Math.round(
+      current.apparent_temperature
+    )} graden. ` +
     (maxRain >= 50
       ? 'Er is kans op regen, dus neem best een paraplu mee.'
       : 'Er wordt weinig kans op regen verwacht.');
 
+  function changeDay(direction: number) {
+    const nextIndex = dateIndex + direction;
+
+    if (nextIndex >= 0 && nextIndex < availableDates.length) {
+      setSelectedDate(availableDates[nextIndex]);
+      setSelectedHour(null);
+    }
+  }
+
+  function selectHourFromPointer(
+    event: React.PointerEvent<HTMLDivElement>
+  ) {
+    if (!hourly.length) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    if (!rect.width) return;
+
+    const svgX = ((event.clientX - rect.left) / rect.width) * 1000;
+
+    const fraction = Math.max(
+      0,
+      Math.min(1, (svgX - 20) / 960)
+    );
+
+    setSelectedHour(
+      Math.round(fraction * (hourly.length - 1))
+    );
+  }
+
   return (
     <main className={styles.container}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>LIVORA · YOUR DAILY WEATHER EDIT</p>
-        <h1 className={styles.title}>Het weer van <em>vandaag.</em></h1>
+        <p className={styles.eyebrow}>
+          LIVORA · YOUR DAILY WEATHER EDIT
+        </p>
+
+        <h1 className={styles.title}>
+          Het weer van <em>vandaag.</em>
+        </h1>
+
         <p className={styles.subtitle}>
           Jouw dagelijkse dosis weer-, beauty- en stijlinspiratie.
         </p>
@@ -245,7 +358,11 @@ export default function WeatherWidget() {
             <p className={styles.location}>ANTWERPEN · BELGIË</p>
             <p className={styles.date}>{dateLabel}</p>
           </div>
-          <span className={styles.weatherIcon} aria-label={currentWeather.text}>
+
+          <span
+            className={styles.weatherIcon}
+            aria-label={currentWeather.text}
+          >
             {currentWeather.icon}
           </span>
         </div>
@@ -253,25 +370,34 @@ export default function WeatherWidget() {
         <div className={styles.temperature}>
           {Math.round(current.temperature_2m)}°
         </div>
-        <h2 className={styles.weatherName}>{currentWeather.text}</h2>
+
+        <h2 className={styles.weatherName}>
+          {currentWeather.text}
+        </h2>
+
         <p className={styles.summary}>{summary}</p>
 
         <div className={styles.stats}>
           <div>
             <span>💧</span>
-            <strong>{Math.round(current.relative_humidity_2m)}%</strong>
+            <strong>
+              {Math.round(current.relative_humidity_2m)}%
+            </strong>
             <small>Luchtvochtigheid</small>
           </div>
+
           <div>
             <span>🌧️</span>
             <strong>{maxRain}%</strong>
             <small>Max. regenkans</small>
           </div>
+
           <div>
             <span>💨</span>
             <strong>{Math.round(current.wind_speed_10m)}</strong>
             <small>Wind km/u</small>
           </div>
+
           <div>
             <span>☀️</span>
             <strong>{maxUv.toFixed(1)}</strong>
@@ -283,83 +409,302 @@ export default function WeatherWidget() {
       <section className={styles.chartCard}>
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>VAN UUR TOT UUR</p>
-          <h2>De temperatuur <em>vandaag</em></h2>
+
+          <h2>
+            De temperatuur{' '}
+            <em>{activeDate === today ? 'vandaag' : 'per uur'}</em>
+          </h2>
+
           <p>Zo verandert de temperatuur doorheen de dag.</p>
         </div>
 
-        <div className={styles.chart}>
-          <svg
-            viewBox="0 0 1000 220"
-            role="img"
-            aria-label="Grafiek van de verwachte temperatuur per uur"
-            preserveAspectRatio="none"
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '18px',
+            margin: '28px 0 12px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => changeDay(-1)}
+            disabled={dateIndex <= 0}
+            aria-label="Vorige dag"
+            style={{
+              width: '40px',
+              height: '40px',
+              border: '1px solid #dedbd2',
+              borderRadius: '50%',
+              background: 'transparent',
+              color: '#075b46',
+              fontSize: '20px',
+              cursor: dateIndex <= 0 ? 'default' : 'pointer',
+              opacity: dateIndex <= 0 ? 0.3 : 1,
+            }}
           >
-            <line x1="0" y1="190" x2="1000" y2="190" className={styles.axis} />
-            <polyline
-              points={chartPoints}
-              className={styles.temperatureLine}
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {hourly.map((hour, index) => {
-              const x = hourly.length > 1
-                ? (index / (hourly.length - 1)) * 1000
-                : 500;
-              const y = 175 - ((hour.temperature - minTemp) / range) * 125;
-              return (
-                <g key={hour.time}>
-                  <circle cx={x} cy={y} r="7" className={styles.chartDot} />
-                 {index % 3 === 0 && (
-  <text
-    x={x}
-    y={y - 17}
-    textAnchor="middle"
-    className={styles.chartTemperature}
-  >
-    {Math.round(hour.temperature)}°
-  </text>
-)}
-                </g>
-              );
-            })}
-          </svg>
+            ←
+          </button>
+
+          <span
+            aria-live="polite"
+            style={{
+              minWidth: '180px',
+              textAlign: 'center',
+              color: '#075b46',
+              fontWeight: 700,
+              fontSize: '14px',
+            }}
+          >
+            {activeDate === today ? 'Vandaag · ' : ''}
+            {activeDate ? formatForecastDate(activeDate) : ''}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => changeDay(1)}
+            disabled={
+              dateIndex < 0 ||
+              dateIndex >= availableDates.length - 1
+            }
+            aria-label="Volgende dag"
+            style={{
+              width: '40px',
+              height: '40px',
+              border: '1px solid #dedbd2',
+              borderRadius: '50%',
+              background: 'transparent',
+              color: '#075b46',
+              fontSize: '20px',
+              cursor:
+                dateIndex < 0 ||
+                dateIndex >= availableDates.length - 1
+                  ? 'default'
+                  : 'pointer',
+              opacity:
+                dateIndex < 0 ||
+                dateIndex >= availableDates.length - 1
+                  ? 0.3
+                  : 1,
+            }}
+          >
+            →
+          </button>
         </div>
 
-        <div className={styles.hourGrid}>
-          {hourly.filter((_, index) => index % 3 === 0).map((hour) => (
-            <div className={styles.hour} key={hour.time}>
-              <span>
-                {weatherDescription(hour.code).icon}
-              </span>
-              <strong>{Math.round(hour.temperature)}°</strong>
-              <small>{hour.time.slice(11, 16)}</small>
-              <small>💧 {hour.rain}%</small>
+        <p
+          style={{
+            textAlign: 'center',
+            color: '#8c8680',
+            fontSize: '12px',
+            margin: '0 0 16px',
+          }}
+        >
+          Beweeg over de grafiek om de temperatuur per uur te ontdekken.
+        </p>
+
+        {hourly.length > 0 ? (
+          <>
+            <div
+              className={styles.chart}
+              tabIndex={0}
+              role="slider"
+              aria-label="Temperatuur per uur"
+              aria-valuemin={0}
+              aria-valuemax={hourly.length - 1}
+              aria-valuenow={selectedHour ?? 0}
+              aria-valuetext={
+                activeHour
+                  ? `${activeHour.time.slice(11, 16)}, ${Math.round(
+                      activeHour.temperature
+                    )} graden`
+                  : `${hourly[0].time.slice(11, 16)}, ${Math.round(
+                      hourly[0].temperature
+                    )} graden`
+              }
+              onPointerMove={selectHourFromPointer}
+              onPointerDown={selectHourFromPointer}
+              onPointerLeave={() => setSelectedHour(null)}
+              onFocus={() =>
+                setSelectedHour((hour) => hour ?? 0)
+              }
+              onBlur={() => setSelectedHour(null)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  setSelectedHour((hour) =>
+                    Math.min((hour ?? 0) + 1, hourly.length - 1)
+                  );
+                }
+
+                if (event.key === 'ArrowLeft') {
+                  event.preventDefault();
+                  setSelectedHour((hour) =>
+                    Math.max((hour ?? 0) - 1, 0)
+                  );
+                }
+              }}
+              style={{
+                position: 'relative',
+                touchAction: 'pan-y',
+                cursor: 'crosshair',
+              }}
+            >
+              <svg
+                viewBox="0 0 1000 220"
+                aria-hidden="true"
+                preserveAspectRatio="none"
+              >
+                <line
+                  x1="20"
+                  y1="190"
+                  x2="980"
+                  y2="190"
+                  className={styles.axis}
+                />
+
+                <polyline
+                  points={chartPoints}
+                  className={styles.temperatureLine}
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {activeHour && selectedHour !== null && (
+                  <>
+                    <line
+                      x1={getX(selectedHour)}
+                      x2={getX(selectedHour)}
+                      y1="20"
+                      y2="190"
+                      stroke="#d7d2ca"
+                      strokeWidth="2"
+                      strokeDasharray="5 6"
+                    />
+
+                    <circle
+                      cx={getX(selectedHour)}
+                      cy={getY(activeHour.temperature)}
+                      r="7"
+                      className={styles.chartDot}
+                    />
+                  </>
+                )}
+              </svg>
+
+              {activeHour && selectedHour !== null && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${Math.max(
+                      8,
+                      Math.min(92, getX(selectedHour) / 10)
+                    )}%`,
+                    top: `${(getY(activeHour.temperature) / 220) * 100}%`,
+                    transform: 'translate(-50%, -145%)',
+                    backgroundColor: '#075b46',
+                    color: '#ffffff',
+                    padding: '9px 12px',
+                    borderRadius: '7px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                    pointerEvents: 'none',
+                    zIndex: 2,
+                  }}
+                >
+                  {activeHour.time.slice(11, 16)} ·{' '}
+                  {Math.round(activeHour.temperature)}°C
+                </div>
+              )}
             </div>
-          ))}
-        </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                color: '#8c8680',
+                fontSize: '12px',
+                margin: '8px 0 20px',
+              }}
+            >
+              <span>{hourly[0].time.slice(11, 16)}</span>
+              <span>
+                {hourly[Math.floor((hourly.length - 1) / 2)].time.slice(
+                  11,
+                  16
+                )}
+              </span>
+              <span>
+                {hourly[hourly.length - 1].time.slice(11, 16)}
+              </span>
+            </div>
+
+            <div className={styles.hourGrid}>
+              {hourly
+                .filter((hour) => {
+                  const hourNumber = Number(hour.time.slice(11, 13));
+                  return hourNumber % 3 === 0;
+                })
+                .map((hour) => (
+                  <div className={styles.hour} key={hour.time}>
+                    <span>{weatherDescription(hour.code).icon}</span>
+                    <strong>
+                      {Math.round(hour.temperature)}°
+                    </strong>
+                    <small>{hour.time.slice(11, 16)}</small>
+                    <small>💧 {hour.rain}%</small>
+                  </div>
+                ))}
+            </div>
+          </>
+        ) : (
+          <p style={{ textAlign: 'center' }}>
+            Er zijn voor deze dag geen uurgegevens beschikbaar.
+          </p>
+        )}
       </section>
 
       <section className={styles.tipsHeading}>
-        <p className={styles.eyebrow}>A LITTLE DAILY INSPIRATION</p>
-        <h2>Vandaag zorgen we <em>voor jou.</em></h2>
+        <p className={styles.eyebrow}>
+          A LITTLE DAILY INSPIRATION
+        </p>
+
+        <h2>
+          Vandaag zorgen we <em>voor jou.</em>
+        </h2>
       </section>
 
       <section className={styles.tipsGrid}>
         <article className={styles.tipCard}>
           <span className={styles.tipIcon}>🧴</span>
-          <p className={styles.eyebrow}>BEAUTY · SKINCARE</p>
+
+          <p className={styles.eyebrow}>
+            BEAUTY · SKINCARE
+          </p>
+
           <h3>Skincare van vandaag</h3>
+
           <ul>
-            {skincare.map((tip) => <li key={tip}>{tip}</li>)}
+            {skincare.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
           </ul>
         </article>
 
         <article className={styles.outfitCard}>
           <span className={styles.tipIcon}>👗</span>
-          <p className={styles.eyebrow}>STYLE · OUTFIT</p>
+
+          <p className={styles.eyebrow}>
+            STYLE · OUTFIT
+          </p>
+
           <h3>Wat trek je aan?</h3>
+
           <p>{outfit}</p>
+
           <p className={styles.outfitNote}>
             Comfortabel, stijlvol en afgestemd op het weer.
           </p>
@@ -367,8 +712,15 @@ export default function WeatherWidget() {
       </section>
 
       <p className={styles.credit}>
-        Weergegevens: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.
-        Voorspellingen kunnen veranderen.
+        Weergegevens:{' '}
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open-Meteo
+        </a>
+        . Voorspellingen kunnen veranderen.
       </p>
     </main>
   );
