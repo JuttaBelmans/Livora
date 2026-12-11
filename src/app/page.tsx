@@ -159,18 +159,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        className="content-width"
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          paddingTop: '24px',
-          paddingBottom: '40px',
-        }}
-      >
-        <LivoraPoll />
-      </section>
-
       <section className="category-band">
         <div className="content-width">
           <div className="category-heading">
@@ -310,25 +298,40 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {others.length > 0 ? (
-          <div className="article-grid">
-            {others.map(({ slug, entry }) => (
-              <ArticleCard key={slug} slug={slug} {...entry} />
-            ))}
-          </div>
-        ) : (
-          <div className="empty-note">
-            <span>✳</span>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            gap: '32px',
+          }}
+        >
+          <div style={{ flex: '1 1 600px', minWidth: 0 }}>
+            {others.length > 0 ? (
+              <div className="article-grid">
+                {others.map(({ slug, entry }) => (
+                  <ArticleCard key={slug} slug={slug} {...entry} />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-note">
+                <span>✳</span>
 
-            <p>
-              Binnenkort vind je hier nieuwe verhalen van Livora.
-            </p>
+                <p>
+                  Binnenkort vind je hier nieuwe verhalen van Livora.
+                </p>
 
-            <Link href="/artikelen">
-              Ontdek onze artikelen ↗
-            </Link>
+                <Link href="/artikelen">
+                  Ontdek onze artikelen ↗
+                </Link>
+              </div>
+            )}
           </div>
-        )}
+
+          <div style={{ flex: '1 1 270px', maxWidth: '310px' }}>
+            <LivoraPoll />
+          </div>
+        </div>
       </section>
 
       <section className="quote-band">
