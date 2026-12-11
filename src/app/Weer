@@ -1,0 +1,15 @@
+import WeatherWidget from './WeatherWidget';
+
+export const metadata = {
+  title: 'Het weer van vandaag',
+  description:
+    'Ontdek het weer, skincare-inspiratie en outfitadvies voor vandaag bij Livora.',
+};
+
+export default function WeerPage() {
+  return (
+    <div className="weather-page">
+      <WeatherWidget />
+    </div>
+  );
+}
