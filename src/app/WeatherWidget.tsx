@@ -310,14 +310,16 @@ export default function WeatherWidget() {
               return (
                 <g key={hour.time}>
                   <circle cx={x} cy={y} r="7" className={styles.chartDot} />
-                  <text
-                    x={x}
-                    y={y - 17}
-                    textAnchor="middle"
-                    className={styles.chartTemperature}
-                  >
-                    {Math.round(hour.temperature)}°
-                  </text>
+                 {index % 3 === 0 && (
+  <text
+    x={x}
+    y={y - 17}
+    textAnchor="middle"
+    className={styles.chartTemperature}
+  >
+    {Math.round(hour.temperature)}°
+  </text>
+)}
                 </g>
               );
             })}
