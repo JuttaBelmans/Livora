@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ArticleCard from '@/components/ArticleCard';
 import LivoraPoll from '@/components/LivoraPoll';
+import BookQuiz from '@/components/BookQuiz';
 import { getArticles } from '@/lib/articles';
 
 type Weather = {
@@ -540,6 +541,8 @@ export default async function HomePage() {
                 Ontdek meer ↗
               </Link>
             </aside>
+
+            <BookQuiz />
           </div>
         </div>
       </section>
