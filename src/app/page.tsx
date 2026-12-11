@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ArticleCard from '@/components/ArticleCard';
+import LivoraPoll from '@/components/LivoraPoll';
 import { getArticles } from '@/lib/articles';
 
 export default async function HomePage() {
@@ -156,6 +157,18 @@ export default async function HomePage() {
             MADE FOR YOU · LIVORA
           </span>
         </div>
+      </section>
+
+      <section
+        className="content-width"
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          paddingTop: '24px',
+          paddingBottom: '40px',
+        }}
+      >
+        <LivoraPoll />
       </section>
 
       <section className="category-band">
