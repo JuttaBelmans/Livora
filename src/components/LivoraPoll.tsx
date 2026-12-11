@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 const questions = [
   {
@@ -28,10 +29,10 @@ const questions = [
     ],
   },
   {
-    question: 'Hoeveel verzorgingsproducten gebruik jij dagelijks?',
+    question: 'Hoe ziet jouw beautyroutine eruit?',
     options: [
-      'Een paar vaste favorieten',
-      'Ik heb een uitgebreide routine',
+      'Een paar vaste producten',
+      'Ik neem uitgebreid mijn tijd',
       'Dat verschilt elke dag',
     ],
   },
@@ -39,29 +40,29 @@ const questions = [
     question: 'Wat doe jij het liefst op een vrije dag?',
     options: [
       'Thuis tot rust komen',
-      'Iets leuks doen met vrienden',
+      'Iets doen met vrienden',
       'Een nieuwe plek ontdekken',
     ],
   },
   {
-    question: 'Welke kleur draag jij het liefst?',
+    question: 'Welke kleuren draag jij het liefst?',
     options: [
       'Neutrale tinten',
       'Zachte kleuren',
-      'Hoe opvallender, hoe beter',
+      'Opvallende kleuren',
     ],
   },
   {
     question: 'Hoe begin jij het liefst aan je ochtend?',
     options: [
       'Rustig met koffie of thee',
-      'Met muziek en wat beweging',
+      'Met muziek en beweging',
       'Zo lang mogelijk in bed',
     ],
   },
 ];
 
-function getTodayInBelgium() {
+function getBelgianDate() {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Brussels',
     year: 'numeric',
@@ -78,7 +79,6 @@ function getTodayInBelgium() {
 
 function getQuestionIndex(date: string) {
   const [year, month, day] = date.split('-').map(Number);
-
   const dayNumber = Math.floor(
     Date.UTC(year, month - 1, day) / 86400000,
   );
@@ -95,7 +95,7 @@ export default function LivoraPoll() {
 
   useEffect(() => {
     function refreshDate() {
-      const currentDate = getTodayInBelgium();
+      const currentDate = getBelgianDate();
 
       setToday((previousDate) => {
         if (previousDate !== currentDate) {
@@ -110,7 +110,6 @@ export default function LivoraPoll() {
 
     refreshDate();
 
-    // Controleer regelmatig of er een nieuwe dag is begonnen.
     const interval = window.setInterval(refreshDate, 60000);
 
     return () => window.clearInterval(interval);
@@ -204,7 +203,7 @@ export default function LivoraPoll() {
   );
 }
 
-const styles: Record<string, React.CSSProperties> = {
+const styles: Record<string, CSSProperties> = {
   poll: {
     width: '100%',
     maxWidth: '310px',
