@@ -170,8 +170,16 @@ img {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(90deg, rgba(0, 40, 30, .78), rgba(0, 40, 30, .16) 85%),
-    linear-gradient(0deg, rgba(0, 40, 30, .35), transparent 60%);
+    linear-gradient(
+      90deg,
+      rgba(0, 40, 30, .78),
+      rgba(0, 40, 30, .16) 85%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(0, 40, 30, .35),
+      transparent 60%
+    );
 }
 
 .hero-content {
@@ -1328,7 +1336,11 @@ img {
 
   .hero-shade {
     background:
-      linear-gradient(0deg, rgba(0, 40, 30, .85), rgba(0, 40, 30, .04) 90%);
+      linear-gradient(
+        0deg,
+        rgba(0, 40, 30, .85),
+        rgba(0, 40, 30, .04) 90%
+      );
   }
 
   .hero-content {
@@ -1662,6 +1674,8 @@ img {
   }
 }
 
+/* MINDER BEWEGING */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1671,7 +1685,9 @@ img {
     animation-duration: .01ms !important;
   }
 }
-/* Inspiratiefoto's in het kersttafelartikel */
+
+/* INSPIRATIEFOTO'S IN HET KERSTTAFELARTIKEL */
+
 .article-page img[src="/images/kersttafel-servet.jpg"],
 .article-page img[src="/images/kersttafel-kaarsen.jpg"],
 .article-page img[src="/images/kersttafel-kerstballen.jpg"] {
@@ -1680,4 +1696,46 @@ img {
   max-width: 500px;
   height: auto;
   margin: 24px auto;
+}
+
+/* HOMEPAGE: RUIMERE INDELING */
+
+@media (min-width: 801px) {
+  .home-page .content-width {
+    width: min(1480px, calc(100% - 96px));
+  }
+
+  .home-page .hero-topline,
+  .home-page .hero {
+    max-width: 1480px;
+  }
+
+  .home-page .hero {
+    height: auto;
+    min-height: 700px;
+    align-items: center;
+  }
+
+  .home-page .hero-content {
+    max-width: 850px;
+    padding: 65px clamp(36px, 6vw, 95px);
+  }
+
+  .home-page .hero h1 {
+    font-size: clamp(58px, 6.2vw, 100px);
+    letter-spacing: -0.055em;
+  }
+}
+
+@media (max-width: 800px) {
+  .home-page .hero {
+    height: auto;
+    min-height: 600px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-page .hero-content {
+    padding: 40px 22px 40px;
+  }
 }
