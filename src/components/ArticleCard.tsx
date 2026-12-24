@@ -78,16 +78,9 @@ export default function ArticleCard({
   const articleCategory = fallback.category;
 
   const articleImage =
-    slug === 'kersttafel-decoratie'
-      ? '/images/Minimalistische koffiepauze met Livora-magazine.png'
-      : slug === 'capsule-wintergarderobe'
-        ? '/images/capsule-wintergarderobe.jpeg'
-        : imageUrl || fallback.image;
-
-  const articleImageAlt =
-    slug === 'kersttafel-decoratie'
-      ? 'Een kop koffie en een telefoon op een lichte tafel'
-      : imageAlt || articleTitle;
+    slug === 'capsule-wintergarderobe'
+      ? '/images/capsule-wintergarderobe.jpeg'
+      : imageUrl || fallback.image;
 
   return (
     <article
@@ -99,7 +92,7 @@ export default function ArticleCard({
       >
         <Image
           src={articleImage}
-          alt={articleImageAlt}
+          alt={imageAlt || articleTitle}
           fill
           sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
           style={{ objectFit: 'cover' }}
