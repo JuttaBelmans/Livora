@@ -93,9 +93,9 @@ export default async function HomePage() {
     articles.find((article) => article.entry.featured) ??
     articles[0];
 
-  const others = articles.filter(
-    (article) => article.slug !== featured?.slug
-  );
+  const others = articles
+    .filter((article) => article.slug !== featured?.slug)
+    .slice(0, 6);
 
   const categories = [
     {
@@ -177,6 +177,7 @@ export default async function HomePage() {
         ) : (
           <div className="hero-empty">
             <div className="hero-empty-decoration">✳</div>
+
             <p className="eyebrow">Welkom bij Livora</p>
 
             <h1>
@@ -267,6 +268,7 @@ export default async function HomePage() {
               >
                 <div className="category-card-top">
                   <span>{category.number} / 03</span>
+
                   <span className="category-symbol">
                     {category.symbol}
                   </span>
@@ -551,6 +553,7 @@ export default async function HomePage() {
 
       <section className="quote-band">
         <span className="quote-decoration">“</span>
+
         <p>Maak ruimte voor de dingen die jou laten stralen.</p>
 
         <span className="quote-caption">
