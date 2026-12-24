@@ -89,7 +89,9 @@ export default async function HomePage() {
     : null;
 
   const featured =
-    articles.find((article) => article.entry.featured) ?? articles[0];
+    articles.find((article) => article.slug === 'digitale-rust') ??
+    articles.find((article) => article.entry.featured) ??
+    articles[0];
 
   const others = articles.filter(
     (article) => article.slug !== featured?.slug
