@@ -1671,3 +1671,13 @@ img {
     animation-duration: .01ms !important;
   }
 }
+/* Inspiratiefoto's in het kersttafelartikel */
+.article-page img[src="/images/kersttafel-servet.jpg"],
+.article-page img[src="/images/kersttafel-kaarsen.jpg"],
+.article-page img[src="/images/kersttafel-kerstballen.jpg"] {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 24px auto;
+}
