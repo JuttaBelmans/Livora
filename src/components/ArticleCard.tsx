@@ -74,8 +74,12 @@ export default function ArticleCard({
   featured,
 }: Props) {
   const fallback = getArticleInfo(slug);
-  const articleTitle = title?.trim() || fallback.title;
-  const articleCategory = fallback.category;
+
+  const articleTitle =
+    title?.trim() || fallback.title;
+
+  const articleCategory =
+    category?.trim() || fallback.category;
 
   const articleImage =
     slug === 'capsule-wintergarderobe'
@@ -117,14 +121,16 @@ export default function ArticleCard({
         </h3>
 
         <p>
-          {excerpt?.trim() || 'Ontdek meer inspiratie bij Livora.'}
+          {excerpt?.trim() ||
+            'Ontdek meer inspiratie bij Livora.'}
         </p>
 
         <Link
           className="text-link"
           href={`/artikelen/${slug}`}
         >
-          Lees het verhaal <span aria-hidden="true">↗</span>
+          Lees het verhaal{' '}
+          <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </article>
