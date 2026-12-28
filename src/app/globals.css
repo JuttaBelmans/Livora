@@ -1739,3 +1739,40 @@ img {
     padding: 40px 22px 40px;
   }
 }
+/* Nieuwjaarsartikel: foto's en receptknoppen */
+
+.article-page:has(a[href^="/recepten/nieuwjaarshapjes"]) img {
+  max-width: 100%;
+}
+
+.article-page:has(a[href^="/recepten/nieuwjaarshapjes"])
+  .article-cover img {
+  max-width: none;
+}
+
+.article-page:has(a[href^="/recepten/nieuwjaarshapjes"])
+  img:not(.article-cover img) {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin: 28px auto;
+}
+
+.article-page a[href^="/recepten/nieuwjaarshapjes"] {
+  display: inline-block;
+  margin: 12px 0 24px;
+  padding: 15px 22px;
+  background: #00503b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.article-page a[href^="/recepten/nieuwjaarshapjes"]:hover {
+  background: #006c50;
+}
